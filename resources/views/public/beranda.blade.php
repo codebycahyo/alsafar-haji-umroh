@@ -1,0 +1,13 @@
+<x-public-layout>
+    @include('public.beranda.hero')
+    @include('public.beranda.layanan')
+    @include('public.beranda.keunggulan')
+    @include('public.beranda.paket')
+    @include('public.beranda.jadwal')
+    @include('public.beranda.langkah')
+    @include('public.beranda.simulasi')
+    @include('public.beranda.harga')
+    @include('public.beranda.perbandingan')
+    @include('public.beranda.faq')
+    @include('public.beranda.kontak')
+</x-public-layout>

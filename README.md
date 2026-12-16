@@ -1,3 +1,12 @@
+---
+title: Al-Safar Travel Haji & Umroh
+emoji: 🕋
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
+
 # Web Travel Haji & Umroh (Al-Safar)
 
 Aplikasi web sistem informasi, pendaftaran, pengelolaan dokumen, dan verifikasi pembayaran travel **Haji & Umroh** berbasis **Laravel 11** untuk tugas proyek akhir mata kuliah. Mencakup halaman publik, area mandiri jamaah (`/akun/*`), serta dasbor operasional dan CRUD 12 entitas admin (`/admin/*`).

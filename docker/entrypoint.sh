@@ -3,9 +3,9 @@ set -euo pipefail
 
 cd /var/www/html
 
-PORT="${PORT:-8080}"
+PORT="${PORT:-7860}"
 
-# Sesuaikan port Apache dengan environment $PORT dari Render
+# Sesuaikan port Apache bila platform menyuntikkan $PORT berbeda
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
@@ -18,30 +18,32 @@ mkdir -p \
   storage/logs \
   bootstrap/cache
 
-chown -R www-data:www-data storage bootstrap/cache
-
 if [[ -z "${APP_KEY:-}" ]]; then
-  echo "[entrypoint] PERINGATAN: APP_KEY belum diset di Environment Variables!"
+  echo "[entrypoint] APP_KEY belum diisi di Secrets; membuat APP_KEY sementara untuk sesi container ini..."
+  export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
 fi
 
 if [[ -n "${DB_HOST:-}" ]]; then
-  echo "[entrypoint] Memeriksa dan menyiapkan database (${DB_HOST}:${DB_PORT:-3306}/${DB_DATABASE:-})..."
+  echo "[entrypoint] Menyiapkan database (${DB_HOST}:${DB_PORT:-4000}/${DB_DATABASE:-db_haji_umroh})..."
   php docker/bootstrap-db.php
 
   echo "[entrypoint] Menjalankan migration additive & seeder..."
   php artisan migrate --force
   php artisan db:seed --force
   php artisan db:seed --class=JadwalDemoSeeder --force
+else
+  echo "[entrypoint] PERINGATAN: DB_HOST belum diisi di Variables/Secrets!"
 fi
 
 rm -f public/storage
 php artisan storage:link || true
 
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-
-chown -R www-data:www-data storage bootstrap/cache
 
 echo "[entrypoint] Menjalankan Apache di port ${PORT}..."
 exec apache2-foreground

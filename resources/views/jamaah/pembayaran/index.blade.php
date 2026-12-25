@@ -50,22 +50,45 @@
 
             @php
                 $nomorRekening = trim((string) config('brand.rekening.nomor', ''));
+                $bankRekening = trim((string) config('brand.rekening.bank', ''));
+                $atasNamaRekening = trim((string) config('brand.rekening.atas_nama', ''));
             @endphp
             <x-card padding="p-5" class="md:col-span-2" x-data="{ copied: false }">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div class="min-w-0">
                         <p class="text-xs font-semibold text-muted">{{ __('site.jamaah.pembayaran.rekening_title') }}</p>
-                        <p class="mt-2 text-base font-bold text-ink tabular-nums">{{ $rekeningTeks }}</p>
-                        <p class="mt-1 text-xs text-muted">{{ $pendaftaranAktif->jadwal?->paket?->nama_paket }} ({{ $pendaftaranAktif->tipe_kamar }})</p>
+                        @if ($nomorRekening !== '')
+                            <p class="mt-1.5 text-xs font-semibold text-brand-600">{{ $bankRekening }}</p>
+                            <p class="mt-0.5 text-2xl font-bold tracking-tight text-ink tabular-nums">{{ $nomorRekening }}</p>
+                            <p class="mt-0.5 text-xs text-muted">a.n. {{ $atasNamaRekening }} · {{ $pendaftaranAktif->jadwal?->paket?->nama_paket }} ({{ $pendaftaranAktif->tipe_kamar }})</p>
+                        @else
+                            <p class="mt-2 text-base font-bold text-ink tabular-nums">{{ $rekeningTeks }}</p>
+                            <p class="mt-1 text-xs text-muted">{{ $pendaftaranAktif->jadwal?->paket?->nama_paket }} ({{ $pendaftaranAktif->tipe_kamar }})</p>
+                        @endif
                     </div>
 
                     @if ($nomorRekening !== '')
                         <button
                             type="button"
-                            @click="navigator.clipboard?.writeText({{ Js::from($nomorRekening) }}); copied = true; setTimeout(() => copied = false, 2000)"
-                            class="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface-2 px-3.5 text-xs font-semibold text-ink transition hover:bg-brand-50 hover:text-brand-600"
+                            @click="
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    navigator.clipboard.writeText({{ Js::from($nomorRekening) }});
+                                } else {
+                                    const el = document.createElement('textarea');
+                                    el.value = {{ Js::from($nomorRekening) }};
+                                    document.body.appendChild(el);
+                                    el.select();
+                                    document.execCommand('copy');
+                                    document.body.removeChild(el);
+                                }
+                                copied = true;
+                                setTimeout(() => copied = false, 2000);
+                            "
+                            :class="copied ? 'border-status-ok/30 bg-status-ok-bg text-status-ok' : 'border-brand-600/25 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-surface'"
+                            class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-pill border px-4 text-xs font-semibold transition"
                         >
-                            <x-icons.check x-show="copied" x-cloak class="h-3.5 w-3.5 text-status-ok" />
+                            <x-icons.copy x-show="!copied" class="h-4 w-4" />
+                            <x-icons.check x-show="copied" x-cloak class="h-4 w-4" />
                             <span x-text="copied ? {{ Js::from(__('site.jamaah.pembayaran.rekening_tersalin')) }} : {{ Js::from(__('site.jamaah.pembayaran.salin_rekening')) }}"></span>
                         </button>
                     @endif

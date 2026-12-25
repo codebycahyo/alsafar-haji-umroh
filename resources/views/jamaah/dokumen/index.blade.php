@@ -42,7 +42,7 @@
                     @endif
 
                     @if ($sudahAdaBerkas)
-                        <div class="mt-3">
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
                             <a
                                 href="{{ route('jamaah.berkas.show', ['jenis' => 'dokumen', 'id' => $dok->id_dokumen]) }}"
                                 target="_blank"
@@ -50,6 +50,13 @@
                             >
                                 <x-icons.eye class="h-3.5 w-3.5" />
                                 <span>{{ __('site.jamaah.dokumen.lihat_berkas') }}</span>
+                            </a>
+                            <a
+                                href="{{ route('jamaah.berkas.show', ['jenis' => 'dokumen', 'id' => $dok->id_dokumen, 'download' => 1]) }}"
+                                class="inline-flex min-h-[40px] items-center gap-1.5 rounded-pill border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-2"
+                            >
+                                <x-icons.download class="h-3.5 w-3.5" />
+                                <span>{{ __('site.jamaah.dokumen.unduh_berkas') }}</span>
                             </a>
                         </div>
                     @endif

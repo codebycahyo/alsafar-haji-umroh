@@ -53,6 +53,10 @@ class DokumenController extends Controller
                     'url' => route('admin.berkas.show', ['jenis' => 'dokumen', 'id' => $d->id_dokumen]),
                     'target' => '_blank',
                 ];
+                $custom[] = [
+                    'label' => __('site.admin.actions.unduh'),
+                    'url' => route('admin.berkas.show', ['jenis' => 'dokumen', 'id' => $d->id_dokumen, 'download' => 1]),
+                ];
             }
 
             return [

@@ -120,7 +120,7 @@
                                             >
                                                 <span class="truncate">{{ $item['label'] }}</span>
                                                 @if ($item['badge'])
-                                                    <span class="rounded-pill px-2 py-0.5 text-[11px] font-bold tabular-nums {{ $aktif ? 'bg-surface text-brand-600' : 'bg-status-warn-bg text-status-warn' }}">
+                                                    <span class="rounded-pill px-2 py-0.5 text-[11px] font-bold tabular-nums {{ $aktif ? 'bg-surface text-brand-600' : 'border status-pill status-pill-warn' }}">
                                                         {{ $item['badge'] }}
                                                     </span>
                                                 @endif

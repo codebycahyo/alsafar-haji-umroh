@@ -53,6 +53,30 @@ class DokumenController extends Controller
                     'url' => route('admin.berkas.show', ['jenis' => 'dokumen', 'id' => $d->id_dokumen]),
                     'target' => '_blank',
                 ];
+                $custom[] = [
+                    'label' => __('site.admin.actions.unduh'),
+                    'url' => route('admin.berkas.show', ['jenis' => 'dokumen', 'id' => $d->id_dokumen, 'download' => 1]),
+                ];
+            }
+
+            if ($d->status_verifikasi === 'Menunggu Cek') {
+                $custom[] = [
+                    'label' => __('site.admin.crud.validasi_cepat'),
+                    'url' => route('admin.dokumen.verifikasi', $d),
+                    'method' => 'POST',
+                    'tone' => 'ok',
+                    'payload' => ['status_verifikasi' => 'Valid'],
+                ];
+                $custom[] = [
+                    'label' => __('site.admin.actions.tolak'),
+                    'url' => route('admin.dokumen.verifikasi', $d),
+                    'method' => 'POST',
+                    'tone' => 'danger',
+                    'confirm' => "Tolak dokumen {$d->jenis_dokumen} milik {$d->id_jamaah}?",
+                    'payload' => ['status_verifikasi' => 'Ditolak'],
+                    'note_field' => 'catatan_verifikasi',
+                    'note_label' => __('site.admin.fields.dokumen.catatan_verifikasi'),
+                ];
             }
 
             return [
@@ -175,6 +199,31 @@ class DokumenController extends Controller
         return redirect()
             ->route('admin.dokumen.index')
             ->with('success', __('site.messages.ubah_sukses'));
+    }
+
+    public function verifikasiCepat(
+        Request $request,
+        DokumenJamaah $dokumen,
+        DokumenService $dokumenService,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'status_verifikasi' => ['required', 'in:Valid,Ditolak'],
+            'catatan_verifikasi' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $dokumenService->verifikasi(
+            $dokumen,
+            (string) $validated['status_verifikasi'],
+            $validated['catatan_verifikasi'] ?? null,
+        );
+
+        return redirect()
+            ->route('admin.dokumen.index')
+            ->with('success', __('site.admin.crud.dokumen_diverifikasi', [
+                'jenis' => $dokumen->jenis_dokumen,
+                'jamaah' => $dokumen->id_jamaah,
+                'status' => $validated['status_verifikasi'],
+            ]));
     }
 
     public function destroy(DokumenJamaah $dokumen): RedirectResponse

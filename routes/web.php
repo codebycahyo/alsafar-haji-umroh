@@ -21,10 +21,10 @@ use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\Jamaah\BerkasController as JamaahBerkasController;
 use App\Http\Controllers\Jamaah\DashboardController as JamaahDashboardController;
 use App\Http\Controllers\Jamaah\DokumenController as JamaahDokumenController;
+use App\Http\Controllers\Jamaah\KuitansiController as JamaahKuitansiController;
 use App\Http\Controllers\Jamaah\PembayaranController as JamaahPembayaranController;
 use App\Http\Controllers\Jamaah\PendaftaranController as JamaahPendaftaranController;
 use App\Http\Controllers\Jamaah\ProfilController as JamaahProfilController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\BerandaController;
 use App\Http\Controllers\Public\JadwalController;
 use App\Http\Controllers\Public\PaketController;
@@ -49,6 +49,7 @@ Route::middleware(['auth', 'role:jamaah'])
         Route::get('/daftar/{jadwal}', [JamaahPendaftaranController::class, 'create'])->name('daftar.create');
         Route::post('/daftar/{jadwal}', [JamaahPendaftaranController::class, 'store'])->name('daftar.store');
         Route::get('/pendaftaran/{pendaftaran}', [JamaahPendaftaranController::class, 'show'])->name('pendaftaran.show');
+        Route::get('/pendaftaran/{pendaftaran}/bukti', [JamaahPendaftaranController::class, 'bukti'])->name('pendaftaran.bukti');
 
         Route::get('/dokumen', [JamaahDokumenController::class, 'index'])->name('dokumen.index');
         Route::post('/dokumen', [JamaahDokumenController::class, 'store'])
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'role:jamaah'])
             ->name('dokumen.store');
 
         Route::get('/pembayaran', [JamaahPembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::get('/pembayaran/{pembayaran}/kuitansi', JamaahKuitansiController::class)->name('pembayaran.kuitansi');
         Route::post('/pembayaran', [JamaahPembayaranController::class, 'store'])
             ->middleware('throttle:15,1')
             ->name('pembayaran.store');
@@ -89,6 +91,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/pembayaran/{pembayaran}/batalkan', [AdminPembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
         Route::post('/pendaftaran/{pendaftaran}/batalkan', [AdminPendaftaranController::class, 'batalkan'])->name('pendaftaran.batalkan');
         Route::post('/pendaftaran/{pendaftaran}/aktifkan', [AdminPendaftaranController::class, 'aktifkan'])->name('pendaftaran.aktifkan');
+        Route::get('/jadwal/{jadwal}/manifes', [AdminJadwalController::class, 'manifes'])->name('jadwal.manifes');
+        Route::post('/dokumen/{dokumen}/verifikasi', [AdminDokumenController::class, 'verifikasiCepat'])->name('dokumen.verifikasi');
+        Route::post('/perlengkapan/{perlengkapan}/lengkap', [AdminPerlengkapanController::class, 'tandaiLengkap'])->name('perlengkapan.lengkap');
 
         Route::get('/log-paket', [AdminLogPaketController::class, 'index'])->name('log-paket.index');
         Route::get('/berkas/{jenis}/{id}', [AdminBerkasController::class, 'show'])->name('berkas.show');
@@ -103,7 +108,6 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['hotel' => 'hotel']);
 
         Route::resource('jadwal', AdminJadwalController::class)
-            ->except(['show'])
             ->parameters(['jadwal' => 'jadwal']);
 
         Route::resource('jamaah', AdminJamaahController::class)
@@ -114,7 +118,6 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['dokumen' => 'dokumen']);
 
         Route::resource('pendaftaran', AdminPendaftaranController::class)
-            ->except(['show'])
             ->parameters(['pendaftaran' => 'pendaftaran']);
 
         Route::resource('pembayaran', AdminPembayaranController::class)
@@ -142,7 +145,7 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['staff' => 'staff']);
     });
 
-// Pengarah rute /dashboard bawaan Breeze sesuai peran pengguna
+// Pengarah rute /dashboard sesuai peran pengguna
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
     if ($user?->isAdmin()) {
@@ -152,13 +155,7 @@ Route::get('/dashboard', function (Request $request) {
         return redirect()->route('jamaah.dashboard');
     }
 
-    return view('dashboard');
+    return redirect()->route('beranda');
 })->middleware(['auth'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 require __DIR__.'/auth.php';

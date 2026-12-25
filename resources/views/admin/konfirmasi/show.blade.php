@@ -58,16 +58,25 @@
             </x-card>
 
             <x-card>
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-base font-bold text-ink">{{ __('site.admin.konfirmasi.bukti_title') }}</h2>
-                    <a
-                        href="{{ $buktiUrl }}"
-                        target="_blank"
-                        class="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-border bg-surface-2 px-3.5 text-xs font-semibold text-brand-600 hover:bg-brand-50"
-                    >
-                        <x-icons.eye class="h-3.5 w-3.5" />
-                        <span>{{ __('site.admin.konfirmasi.buka_bukti_tab') }}</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a
+                            href="{{ $buktiUrl }}"
+                            target="_blank"
+                            class="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-border bg-surface-2 px-3.5 text-xs font-semibold text-brand-600 hover:bg-brand-50"
+                        >
+                            <x-icons.eye class="h-3.5 w-3.5" />
+                            <span>{{ __('site.admin.konfirmasi.buka_bukti_tab') }}</span>
+                        </a>
+                        <a
+                            href="{{ route('admin.berkas.show', ['jenis' => 'konfirmasi', 'id' => $konfirmasi->id, 'download' => 1]) }}"
+                            class="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-surface-2"
+                        >
+                            <x-icons.download class="h-3.5 w-3.5" />
+                            <span>{{ __('site.admin.actions.unduh') }}</span>
+                        </a>
+                    </div>
                 </div>
 
                 @if ($isGambarBukti)

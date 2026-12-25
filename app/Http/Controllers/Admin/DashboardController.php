@@ -27,19 +27,25 @@ class DashboardController extends Controller
             ->mendatang()
             ->sum('kuota_tersedia');
 
-        $pemasukanBulananRaw = Pembayaran::query()
-            ->selectRaw("DATE_FORMAT(tgl_bayar, '%Y-%m') as periode, SUM(nominal_bayar) as total")
+        // Agregasi pemasukan bulanan via Eloquent + Carbon agar portabel lintas driver database (MySQL/SQLite)
+        $pemasukanBulanan = Pembayaran::query()
             ->where('status_pembayaran', 'Sah')
-            ->groupBy('periode')
-            ->orderBy('periode')
-            ->get();
+            ->whereNotNull('tgl_bayar')
+            ->orderBy('tgl_bayar')
+            ->get(['tgl_bayar', 'nominal_bayar'])
+            ->groupBy(fn (Pembayaran $p) => $p->tgl_bayar->format('Y-m'))
+            ->map(fn ($group, string $periode) => (object) [
+                'periode' => $periode,
+                'total' => (float) $group->sum('nominal_bayar'),
+            ])
+            ->values();
 
         $chartPemasukan = [
-            'labels' => $pemasukanBulananRaw->map(
+            'labels' => $pemasukanBulanan->map(
                 fn ($row) => Carbon::createFromFormat('Y-m', (string) $row->periode)->translatedFormat('M Y')
             )->values()->all(),
-            'values' => $pemasukanBulananRaw->map(fn ($row) => (float) $row->total)->values()->all(),
-            'rows' => $pemasukanBulananRaw,
+            'values' => $pemasukanBulanan->map(fn ($row) => (float) $row->total)->values()->all(),
+            'rows' => $pemasukanBulanan,
         ];
 
         $distribusiRaw = Pendaftaran::query()
@@ -67,6 +73,14 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $ringkasanKonfirmasi = KonfirmasiPembayaran::query()
+            ->where('status', 'Menunggu')
+            ->selectRaw('COUNT(*) as jumlah, COALESCE(SUM(nominal), 0) as total')
+            ->first();
+
+        $jumlahKonfirmasiMenunggu = (int) ($ringkasanKonfirmasi->jumlah ?? 0);
+        $totalNominalKonfirmasiMenunggu = (float) ($ringkasanKonfirmasi->total ?? 0);
+
         $antreanDokumen = DokumenJamaah::query()
             ->with('jamaah')
             ->where('status_verifikasi', 'Menunggu Cek')
@@ -83,6 +97,8 @@ class DashboardController extends Controller
             'chartStatus' => $chartStatus,
             'pendaftaranTerbaru' => $pendaftaranTerbaru,
             'antreanKonfirmasi' => $antreanKonfirmasi,
+            'jumlahKonfirmasiMenunggu' => $jumlahKonfirmasiMenunggu,
+            'totalNominalKonfirmasiMenunggu' => $totalNominalKonfirmasiMenunggu,
             'antreanDokumen' => $antreanDokumen,
         ]);
     }

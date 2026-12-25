@@ -9,7 +9,7 @@ app_port: 7860
 
 # Web Travel Haji & Umroh (Al-Safar)
 
-Aplikasi web sistem informasi, pendaftaran, pengelolaan dokumen, dan verifikasi pembayaran travel **Haji & Umroh** berbasis **Laravel 11** untuk tugas proyek akhir mata kuliah. Mencakup halaman publik, area mandiri jamaah (`/akun/*`), serta dasbor operasional dan CRUD 12 entitas admin (`/admin/*`).
+Aplikasi web sistem informasi, pendaftaran, pengelolaan dokumen, dan verifikasi pembayaran travel **Haji & Umroh** berbasis **Laravel 12** untuk tugas proyek akhir mata kuliah. Mencakup halaman publik, area mandiri jamaah (`/akun/*`), serta dasbor operasional dan CRUD 12 entitas admin (`/admin/*`).
 
 > **PERINGATAN PENTING DATABASE:**
 > Database `db_haji_umroh` adalah database eksisting berisi 13 tabel dan data awal proyek.

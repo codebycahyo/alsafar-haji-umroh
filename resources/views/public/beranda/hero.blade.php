@@ -28,6 +28,46 @@
                     <span>{{ __('site.hero.cta_secondary') }}</span>
                 </x-button>
             </div>
+
+            {{-- Quick Search Bar Pill menuju Katalog Paket --}}
+            <form
+                method="GET"
+                action="{{ route('paket.index') }}"
+                class="mx-auto mt-7 flex max-w-2xl flex-col gap-2 rounded-card border border-border bg-surface/95 p-2 shadow-nav backdrop-blur-md sm:flex-row sm:items-center sm:rounded-pill"
+            >
+                <div class="relative flex-1">
+                    <label for="hero-cari-paket" class="sr-only">{{ __('site.paket.cari_label') }}</label>
+                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted">
+                        <x-icons.search class="h-4 w-4" />
+                    </span>
+                    <input
+                        id="hero-cari-paket"
+                        type="search"
+                        name="q"
+                        placeholder="{{ __('site.paket.cari_placeholder') }}"
+                        class="h-11 w-full rounded-pill border-0 bg-transparent pl-10 pr-3 text-sm text-ink placeholder:text-muted focus:ring-2 focus:ring-brand-500"
+                    >
+                </div>
+
+                <div class="sm:w-44">
+                    <label for="hero-jenis-paket" class="sr-only">{{ __('site.admin.fields.paket.jenis_paket') }}</label>
+                    <select
+                        id="hero-jenis-paket"
+                        name="jenis"
+                        class="h-11 w-full rounded-pill border border-border bg-surface-2 px-3.5 text-xs font-semibold text-ink focus:border-brand-500 focus:ring-brand-500"
+                    >
+                        <option value="">{{ __('site.paket.filters.semua') }}</option>
+                        <option value="Umrah Reguler">{{ __('site.paket.filters.umrah_reguler') }}</option>
+                        <option value="Umrah Plus">{{ __('site.paket.filters.umrah_plus') }}</option>
+                        <option value="Haji Khusus">{{ __('site.paket.filters.haji_khusus') }}</option>
+                        <option value="Haji Reguler">{{ __('site.paket.filters.haji_reguler') }}</option>
+                    </select>
+                </div>
+
+                <x-button type="submit" size="sm" variant="blue" class="shrink-0">
+                    {{ __('site.paket.cari_button') }}
+                </x-button>
+            </form>
         </div>
 
         {{-- Panggung Dekoratif: Kartu UI Mengambang & Poros Garis Vertikal Biru (DESIGN.md bagian 3.4) --}}

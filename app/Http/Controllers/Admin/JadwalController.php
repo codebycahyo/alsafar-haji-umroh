@@ -49,6 +49,7 @@ class JadwalController extends Controller
                 ['text' => $j->muthawwif?->nama_muthawwif ?? '-'],
                 ['text' => "{$j->kuota_tersedia} / {$j->kuota_total}", 'mono' => true],
             ],
+            'show_url' => route('admin.jadwal.show', $j),
             'edit_url' => route('admin.jadwal.edit', $j),
             'delete_url' => route('admin.jadwal.destroy', $j),
             'delete_label' => $j->kode_kloter,
@@ -79,6 +80,49 @@ class JadwalController extends Controller
             ],
             'items' => $items,
             'rows' => $rows,
+        ]);
+    }
+
+    public function show(Jadwal $jadwal): View
+    {
+        $jadwal->load([
+            'paket',
+            'maskapai',
+            'muthawwif',
+            'hotelMakkah',
+            'hotelMadinah',
+            'pendaftaran' => fn ($q) => $q
+                ->with(['jamaah.dokumen', 'perlengkapan'])
+                ->orderBy('no_pendaftaran'),
+        ]);
+
+        $pendaftaranAktif = $jadwal->pendaftaran->where('status_pendaftaran', '<>', 'Batal')->values();
+        $terisi = max(0, $jadwal->kuota_total - $jadwal->kuota_tersedia);
+
+        return view('admin.jadwal.show', [
+            'jadwal' => $jadwal,
+            'pendaftaranAktif' => $pendaftaranAktif,
+            'terisi' => $terisi,
+        ]);
+    }
+
+    public function manifes(Jadwal $jadwal): View
+    {
+        $jadwal->load([
+            'paket',
+            'maskapai',
+            'muthawwif',
+            'hotelMakkah',
+            'hotelMadinah',
+            'pendaftaran' => fn ($q) => $q
+                ->where('status_pendaftaran', '<>', 'Batal')
+                ->with(['jamaah.dokumen', 'perlengkapan'])
+                ->orderBy('no_pendaftaran'),
+        ]);
+
+        return view('admin.jadwal.manifes', [
+            'jadwal' => $jadwal,
+            'manifes' => $jadwal->pendaftaran,
         ]);
     }
 

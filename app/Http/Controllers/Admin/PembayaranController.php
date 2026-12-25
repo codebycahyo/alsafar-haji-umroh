@@ -57,6 +57,10 @@ class PembayaranController extends Controller
                     'url' => route('admin.berkas.show', ['jenis' => 'pembayaran', 'id' => $b->id_pembayaran]),
                     'target' => '_blank',
                 ];
+                $custom[] = [
+                    'label' => __('site.admin.actions.unduh'),
+                    'url' => route('admin.berkas.show', ['jenis' => 'pembayaran', 'id' => $b->id_pembayaran, 'download' => 1]),
+                ];
             }
 
             if ($b->status_pembayaran === 'Sah') {

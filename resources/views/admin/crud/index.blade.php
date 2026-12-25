@@ -89,7 +89,21 @@
         </div>
     </x-card>
 
-    <x-card class="mt-6" x-data="{ deleteAction: '', deleteName: '' }">
+    <x-card
+        class="mt-6"
+        x-data="{
+            deleteAction: '',
+            deleteName: '',
+            actionUrl: '',
+            actionMethod: 'POST',
+            actionMessage: '',
+            actionTone: 'default',
+            actionPayload: {},
+            actionNoteField: '',
+            actionNoteLabel: '',
+            actionNoteValue: ''
+        }"
+    >
         @if (empty($rows))
             <x-empty-state
                 :message="__('site.admin.crud.empty')"
@@ -145,6 +159,14 @@
                                 <td class="py-3.5 pl-3 text-right align-middle">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                         @foreach ($row['custom_actions'] ?? [] as $act)
+                                            @php
+                                                $tone = $act['tone'] ?? '';
+                                                $toneClass = match ($tone) {
+                                                    'danger' => 'border-status-bad/30 bg-status-bad-bg text-status-bad hover:opacity-90',
+                                                    'ok' => 'border-status-ok/30 bg-status-ok-bg text-status-ok hover:opacity-90',
+                                                    default => 'border-border bg-surface text-ink hover:bg-surface-2',
+                                                };
+                                            @endphp
                                             @if (($act['method'] ?? 'GET') === 'GET')
                                                 <a
                                                     href="{{ $act['url'] }}"
@@ -153,21 +175,36 @@
                                                 >
                                                     {{ $act['label'] }}
                                                 </a>
-                                            @else
-                                                <form
-                                                    method="POST"
-                                                    action="{{ $act['url'] }}"
-                                                    @if (! empty($act['confirm']))
-                                                        onsubmit="return confirm({{ Js::from($act['confirm']) }})"
-                                                    @endif
+                                            @elseif (! empty($act['confirm']))
+                                                <button
+                                                    type="button"
+                                                    @click="
+                                                        actionUrl = {{ Js::from($act['url']) }};
+                                                        actionMethod = {{ Js::from($act['method'] ?? 'POST') }};
+                                                        actionMessage = {{ Js::from($act['confirm']) }};
+                                                        actionTone = {{ Js::from($tone) }};
+                                                        actionPayload = {{ Js::from($act['payload'] ?? []) }};
+                                                        actionNoteField = {{ Js::from($act['note_field'] ?? '') }};
+                                                        actionNoteLabel = {{ Js::from($act['note_label'] ?? '') }};
+                                                        actionNoteValue = '';
+                                                        $dispatch('open-modal', 'modal-aksi-crud');
+                                                    "
+                                                    class="inline-flex min-h-[44px] items-center rounded-pill border px-3.5 text-xs font-semibold transition {{ $toneClass }}"
                                                 >
+                                                    {{ $act['label'] }}
+                                                </button>
+                                            @else
+                                                <form method="POST" action="{{ $act['url'] }}">
                                                     @csrf
                                                     @if (($act['method'] ?? 'POST') !== 'POST')
                                                         @method($act['method'])
                                                     @endif
+                                                    @foreach ($act['payload'] ?? [] as $pKey => $pVal)
+                                                        <input type="hidden" name="{{ $pKey }}" value="{{ $pVal }}">
+                                                    @endforeach
                                                     <button
                                                         type="submit"
-                                                        class="inline-flex min-h-[44px] items-center rounded-pill border px-3.5 text-xs font-semibold transition {{ ($act['tone'] ?? '') === 'danger' ? 'border-status-bad/30 bg-status-bad-bg text-status-bad hover:opacity-90' : 'border-border bg-surface text-ink hover:bg-surface-2' }}"
+                                                        class="inline-flex min-h-[44px] items-center rounded-pill border px-3.5 text-xs font-semibold transition {{ $toneClass }}"
                                                     >
                                                         {{ $act['label'] }}
                                                     </button>
@@ -219,6 +256,48 @@
                 </div>
             @endif
         @endif
+
+        {{-- Modal Konfirmasi Aksi Operasional (Pengganti confirm() browser) --}}
+        <x-modal name="modal-aksi-crud" maxWidth="md">
+            <h2 class="text-lg font-bold text-ink">{{ __('site.admin.crud.konfirmasi_aksi_judul') }}</h2>
+            <p class="mt-2 text-sm text-muted" x-text="actionMessage"></p>
+
+            <form method="POST" :action="actionUrl" class="mt-5 space-y-4">
+                @csrf
+                <template x-if="actionMethod !== 'POST'">
+                    <input type="hidden" name="_method" :value="actionMethod">
+                </template>
+                <template x-for="[key, val] in Object.entries(actionPayload)" :key="key">
+                    <input type="hidden" :name="key" :value="val">
+                </template>
+
+                <template x-if="actionNoteField">
+                    <div>
+                        <label for="modal-aksi-catatan" class="block text-xs font-semibold text-ink" x-text="actionNoteLabel"></label>
+                        <textarea
+                            id="modal-aksi-catatan"
+                            :name="actionNoteField"
+                            x-model="actionNoteValue"
+                            rows="3"
+                            class="mt-1.5 w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-brand-500 focus:ring-brand-500"
+                        ></textarea>
+                    </div>
+                </template>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <x-button type="button" variant="ghost" size="sm" @click="$dispatch('close')">
+                        {{ __('site.admin.actions.batal') }}
+                    </x-button>
+                    <button
+                        type="submit"
+                        :class="actionTone === 'danger' ? 'bg-status-bad text-surface' : 'bg-brand-600 text-surface'"
+                        class="inline-flex min-h-[44px] items-center justify-center rounded-pill px-5 text-sm font-semibold transition hover:opacity-90"
+                    >
+                        {{ __('site.admin.crud.lanjutkan_aksi') }}
+                    </button>
+                </div>
+            </form>
+        </x-modal>
 
         {{-- Modal Konfirmasi Hapus (DESIGN.md bagian 6) --}}
         <x-modal name="modal-hapus-crud" maxWidth="md">

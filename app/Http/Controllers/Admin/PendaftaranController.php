@@ -10,6 +10,8 @@ use App\Models\Jamaah;
 use App\Models\Pendaftaran;
 use App\Models\StaffAgen;
 use App\Services\BiayaKamar;
+use App\Services\DokumenService;
+use App\Services\PembayaranService;
 use App\Services\PendaftaranService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,6 +88,7 @@ class PendaftaranController extends Controller
                     ['badge' => $p->status_pendaftaran],
                 ],
                 'custom_actions' => $custom,
+                'show_url' => route('admin.pendaftaran.show', $p),
                 'edit_url' => route('admin.pendaftaran.edit', $p),
                 'delete_url' => $bisaHapus ? route('admin.pendaftaran.destroy', $p) : null,
                 'delete_label' => $p->no_pendaftaran,
@@ -114,6 +117,32 @@ class PendaftaranController extends Controller
             ],
             'items' => $items,
             'rows' => $rows,
+        ]);
+    }
+
+    public function show(
+        Pendaftaran $pendaftaran,
+        PembayaranService $pembayaranService,
+        DokumenService $dokumenService,
+    ): View {
+        $pendaftaran->load([
+            'jamaah',
+            'staff',
+            'jadwal.paket',
+            'jadwal.maskapai',
+            'jadwal.muthawwif',
+            'jadwal.hotelMakkah',
+            'jadwal.hotelMadinah',
+            'pembayaran' => fn ($q) => $q->with('staff')->orderByDesc('tgl_bayar'),
+            'konfirmasiPembayaran' => fn ($q) => $q->latest(),
+            'perlengkapan',
+        ]);
+
+        return view('admin.pendaftaran.show', [
+            'pendaftaran' => $pendaftaran,
+            'totalDibayarSah' => $pembayaranService->totalDibayarSah($pendaftaran),
+            'sisaTagihan' => $pembayaranService->sisaTagihan($pendaftaran),
+            'dokumenList' => $dokumenService->daftarUntukJamaah($pendaftaran->id_jamaah),
         ]);
     }
 

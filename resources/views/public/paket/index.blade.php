@@ -23,7 +23,7 @@
                 :subtitle="__('site.paket.page_description')"
             >
                 <x-slot:icon>
-                    <x-icons.kaaba class="h-5 w-5 sm:h-6 sm:w-6" />
+                    <x-icons.paket :duotone="false" class="h-5 w-5 sm:h-6 sm:w-6" />
                 </x-slot:icon>
             </x-section-heading>
 
@@ -108,30 +108,9 @@
                         @php
                             $fasilitasTiga = array_slice($paket->daftarFasilitas(), 0, 3);
                         @endphp
-                        <x-card padding="p-6" class="flex flex-col justify-between transition duration-200 ease-smooth hover:-translate-y-0.5">
+                        <x-card padding="p-6" class="group flex flex-col justify-between transition duration-200 ease-smooth hover:-translate-y-0.5">
                             <div>
-                                @if ($paket->gambar)
-                                    <div class="mb-5 aspect-[16/10] overflow-hidden rounded-mini border border-border bg-surface-2">
-                                        <img
-                                            src="{{ Storage::url($paket->gambar) }}"
-                                            alt="{{ $paket->nama_paket }}"
-                                            loading="lazy"
-                                            class="h-full w-full object-cover"
-                                        >
-                                    </div>
-                                @else
-                                    <div class="mb-5 flex h-28 items-center justify-between rounded-mini border border-border bg-gradient-to-br from-brand-50 via-surface to-hero-lavender/50 px-5">
-                                        <span class="inline-flex h-11 w-11 items-center justify-center rounded-micro bg-surface text-brand-600 shadow-sm">
-                                            <x-icons.kaaba class="h-5 w-5" />
-                                        </span>
-                                        <div class="text-right">
-                                            <span class="block text-[11px] font-semibold text-muted tabular-nums">{{ $paket->kode_paket }}</span>
-                                            <span class="mt-1 inline-block rounded-pill border border-border bg-surface px-3 py-0.5 text-xs font-semibold text-ink tabular-nums">
-                                                {{ __('site.paket.durasi', ['hari' => $paket->durasi_hari]) }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                @endif
+                                <x-paket-cover :paket="$paket" :tall="true" />
 
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <x-badge-status :status="$paket->jenis_paket" />

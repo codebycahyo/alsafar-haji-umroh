@@ -39,18 +39,36 @@ class PerlengkapanController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $rows = $items->map(fn (PerlengkapanJamaah $p) => [
-            'cells' => [
-                ['text' => $p->no_pendaftaran, 'sub' => $p->pendaftaran?->jamaah?->nama_lengkap, 'mono' => true],
-                ['badge' => $p->status_koper],
-                ['badge' => $p->status_ihram],
-                ['badge' => $p->status_buku],
-                ['text' => $p->tgl_ambil?->translatedFormat('d M Y') ?? '-', 'mono' => true],
-            ],
-            'edit_url' => route('admin.perlengkapan.edit', $p),
-            'delete_url' => route('admin.perlengkapan.destroy', $p),
-            'delete_label' => $p->no_pendaftaran,
-        ])->all();
+        $rows = $items->map(function (PerlengkapanJamaah $p) {
+            $belumLengkap = $p->status_koper !== 'Sudah Diambil'
+                || $p->status_ihram !== 'Sudah Diambil'
+                || $p->status_buku !== 'Sudah Diambil';
+
+            $custom = [];
+            if ($belumLengkap) {
+                $custom[] = [
+                    'label' => __('site.admin.crud.tandai_lengkap'),
+                    'url' => route('admin.perlengkapan.lengkap', $p),
+                    'method' => 'POST',
+                    'tone' => 'ok',
+                    'confirm' => __('site.admin.crud.konfirmasi_tandai_lengkap'),
+                ];
+            }
+
+            return [
+                'cells' => [
+                    ['text' => $p->no_pendaftaran, 'sub' => $p->pendaftaran?->jamaah?->nama_lengkap, 'mono' => true],
+                    ['badge' => $p->status_koper],
+                    ['badge' => $p->status_ihram],
+                    ['badge' => $p->status_buku],
+                    ['text' => $p->tgl_ambil?->translatedFormat('d M Y') ?? '-', 'mono' => true],
+                ],
+                'custom_actions' => $custom,
+                'edit_url' => route('admin.perlengkapan.edit', $p),
+                'delete_url' => route('admin.perlengkapan.destroy', $p),
+                'delete_label' => $p->no_pendaftaran,
+            ];
+        })->all();
 
         return view('admin.crud.index', [
             'title' => __('site.admin.entitas.perlengkapan'),
@@ -121,6 +139,22 @@ class PerlengkapanController extends Controller
         return redirect()
             ->route('admin.perlengkapan.index')
             ->with('success', __('site.messages.ubah_sukses'));
+    }
+
+    public function tandaiLengkap(PerlengkapanJamaah $perlengkapan): RedirectResponse
+    {
+        $perlengkapan->update([
+            'status_koper' => 'Sudah Diambil',
+            'status_ihram' => 'Sudah Diambil',
+            'status_buku' => 'Sudah Diambil',
+            'tgl_ambil' => $perlengkapan->tgl_ambil ?? today()->toDateString(),
+        ]);
+
+        return redirect()
+            ->route('admin.perlengkapan.index')
+            ->with('success', __('site.admin.crud.perlengkapan_dilengkapi', [
+                'no' => $perlengkapan->no_pendaftaran,
+            ]));
     }
 
     public function destroy(PerlengkapanJamaah $perlengkapan): RedirectResponse

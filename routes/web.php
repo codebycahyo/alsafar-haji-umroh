@@ -92,6 +92,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/pendaftaran/{pendaftaran}/batalkan', [AdminPendaftaranController::class, 'batalkan'])->name('pendaftaran.batalkan');
         Route::post('/pendaftaran/{pendaftaran}/aktifkan', [AdminPendaftaranController::class, 'aktifkan'])->name('pendaftaran.aktifkan');
         Route::get('/jadwal/{jadwal}/manifes', [AdminJadwalController::class, 'manifes'])->name('jadwal.manifes');
+        Route::post('/dokumen/{dokumen}/verifikasi', [AdminDokumenController::class, 'verifikasiCepat'])->name('dokumen.verifikasi');
+        Route::post('/perlengkapan/{perlengkapan}/lengkap', [AdminPerlengkapanController::class, 'tandaiLengkap'])->name('perlengkapan.lengkap');
 
         Route::get('/log-paket', [AdminLogPaketController::class, 'index'])->name('log-paket.index');
         Route::get('/berkas/{jenis}/{id}', [AdminBerkasController::class, 'show'])->name('berkas.show');

@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\Jamaah\BerkasController as JamaahBerkasController;
 use App\Http\Controllers\Jamaah\DashboardController as JamaahDashboardController;
 use App\Http\Controllers\Jamaah\DokumenController as JamaahDokumenController;
+use App\Http\Controllers\Jamaah\KuitansiController as JamaahKuitansiController;
 use App\Http\Controllers\Jamaah\PembayaranController as JamaahPembayaranController;
 use App\Http\Controllers\Jamaah\PendaftaranController as JamaahPendaftaranController;
 use App\Http\Controllers\Jamaah\ProfilController as JamaahProfilController;
@@ -48,6 +49,7 @@ Route::middleware(['auth', 'role:jamaah'])
         Route::get('/daftar/{jadwal}', [JamaahPendaftaranController::class, 'create'])->name('daftar.create');
         Route::post('/daftar/{jadwal}', [JamaahPendaftaranController::class, 'store'])->name('daftar.store');
         Route::get('/pendaftaran/{pendaftaran}', [JamaahPendaftaranController::class, 'show'])->name('pendaftaran.show');
+        Route::get('/pendaftaran/{pendaftaran}/bukti', [JamaahPendaftaranController::class, 'bukti'])->name('pendaftaran.bukti');
 
         Route::get('/dokumen', [JamaahDokumenController::class, 'index'])->name('dokumen.index');
         Route::post('/dokumen', [JamaahDokumenController::class, 'store'])
@@ -55,6 +57,7 @@ Route::middleware(['auth', 'role:jamaah'])
             ->name('dokumen.store');
 
         Route::get('/pembayaran', [JamaahPembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::get('/pembayaran/{pembayaran}/kuitansi', JamaahKuitansiController::class)->name('pembayaran.kuitansi');
         Route::post('/pembayaran', [JamaahPembayaranController::class, 'store'])
             ->middleware('throttle:15,1')
             ->name('pembayaran.store');

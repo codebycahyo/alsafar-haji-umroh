@@ -83,4 +83,29 @@ class PendaftaranController extends Controller
             'dokumenList' => $dokumenService->daftarUntukJamaah($pendaftaran->id_jamaah),
         ]);
     }
+
+    /**
+     * Menampilkan lembar Bukti Pendaftaran & Jadwal Keberangkatan siap cetak untuk jamaah.
+     */
+    public function bukti(
+        Pendaftaran $pendaftaran,
+        PembayaranService $pembayaranService,
+    ): View {
+        Gate::authorize('view', $pendaftaran);
+
+        $pendaftaran->load([
+            'jamaah',
+            'jadwal.paket',
+            'jadwal.maskapai',
+            'jadwal.muthawwif',
+            'jadwal.hotelMakkah',
+            'jadwal.hotelMadinah',
+        ]);
+
+        return view('jamaah.pendaftaran.bukti', [
+            'pendaftaran' => $pendaftaran,
+            'totalDibayarSah' => $pembayaranService->totalDibayarSah($pendaftaran),
+            'sisaTagihan' => $pembayaranService->sisaTagihan($pendaftaran),
+        ]);
+    }
 }

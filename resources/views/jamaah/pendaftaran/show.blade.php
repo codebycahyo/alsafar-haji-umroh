@@ -100,6 +100,10 @@
                     <x-button size="sm" :href="route('jamaah.pembayaran.index', ['no_pendaftaran' => $pendaftaran->no_pendaftaran])" class="w-full">
                         {{ __('site.jamaah.pendaftaran_detail.kelola_pembayaran') }}
                     </x-button>
+                    <x-button variant="ghost" size="sm" :href="route('jamaah.pendaftaran.bukti', $pendaftaran)" class="w-full">
+                        <x-icons.printer class="h-4 w-4" />
+                        <span>{{ __('site.jamaah.pendaftaran_detail.cetak_bukti') }}</span>
+                    </x-button>
                     <x-button variant="ghost" size="sm" :href="route('jamaah.dokumen.index')" class="w-full">
                         {{ __('site.jamaah.pendaftaran_detail.kelola_dokumen') }}
                     </x-button>

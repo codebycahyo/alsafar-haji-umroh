@@ -78,16 +78,34 @@
                                         <span>{{ $bayar->metode }}</span>
                                         <span class="tabular-nums">{{ $bayar->tgl_bayar?->translatedFormat('d M Y') }}</span>
                                     </div>
-                                    @if ($bayar->bukti_bayar)
-                                        <a
-                                            href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran]) }}"
-                                            target="_blank"
-                                            class="mt-2 inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
-                                        >
-                                            <x-icons.eye class="h-3.5 w-3.5" />
-                                            <span>{{ __('site.jamaah.pembayaran.lihat_bukti') }}</span>
-                                        </a>
-                                    @endif
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-3">
+                                        @if ($bayar->status_pembayaran === 'Sah')
+                                            <a
+                                                href="{{ route('jamaah.pembayaran.kuitansi', $bayar) }}"
+                                                class="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
+                                            >
+                                                <x-icons.printer class="h-3.5 w-3.5" />
+                                                <span>{{ __('site.jamaah.pembayaran.cetak_kuitansi') }}</span>
+                                            </a>
+                                        @endif
+                                        @if ($bayar->bukti_bayar)
+                                            <a
+                                                href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran]) }}"
+                                                target="_blank"
+                                                class="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
+                                            >
+                                                <x-icons.eye class="h-3.5 w-3.5" />
+                                                <span>{{ __('site.jamaah.pembayaran.lihat_bukti') }}</span>
+                                            </a>
+                                            <a
+                                                href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran, 'download' => 1]) }}"
+                                                class="inline-flex items-center gap-1 font-semibold text-ink hover:underline"
+                                            >
+                                                <x-icons.download class="h-3.5 w-3.5" />
+                                                <span>{{ __('site.jamaah.pembayaran.unduh_bukti') }}</span>
+                                            </a>
+                                        @endif
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -108,15 +126,32 @@
                                         <tr>
                                             <td class="py-3 pr-3 font-semibold text-ink tabular-nums">
                                                 {{ $bayar->no_kuitansi }}
-                                                @if ($bayar->bukti_bayar)
-                                                    <a
-                                                        href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran]) }}"
-                                                        target="_blank"
-                                                        class="block text-[11px] font-medium text-brand-600 hover:underline"
-                                                    >
-                                                        {{ __('site.jamaah.pembayaran.lihat_bukti') }}
-                                                    </a>
-                                                @endif
+                                                <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                                                    @if ($bayar->status_pembayaran === 'Sah')
+                                                        <a
+                                                            href="{{ route('jamaah.pembayaran.kuitansi', $bayar) }}"
+                                                            class="inline-flex items-center gap-1 text-brand-600 hover:underline"
+                                                        >
+                                                            <x-icons.printer class="h-3 w-3" />
+                                                            <span>{{ __('site.jamaah.pembayaran.cetak_kuitansi') }}</span>
+                                                        </a>
+                                                    @endif
+                                                    @if ($bayar->bukti_bayar)
+                                                        <a
+                                                            href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran]) }}"
+                                                            target="_blank"
+                                                            class="text-brand-600 hover:underline"
+                                                        >
+                                                            {{ __('site.jamaah.pembayaran.lihat_bukti') }}
+                                                        </a>
+                                                        <a
+                                                            href="{{ route('jamaah.berkas.show', ['jenis' => 'pembayaran', 'id' => $bayar->id_pembayaran, 'download' => 1]) }}"
+                                                            class="text-muted hover:text-ink hover:underline"
+                                                        >
+                                                            {{ __('site.jamaah.pembayaran.unduh_bukti') }}
+                                                        </a>
+                                                    @endif
+                                                </div>
                                             </td>
                                             <td class="px-3 py-3 text-muted tabular-nums">{{ $bayar->tgl_bayar?->translatedFormat('d M Y') }}</td>
                                             <td class="px-3 py-3 font-semibold text-ink tabular-nums">{{ rupiah($bayar->nominal_bayar) }}</td>
@@ -164,14 +199,23 @@
                                                 @endif
                                             </td>
                                             <td class="py-3 pl-3">
-                                                <a
-                                                    href="{{ route('jamaah.berkas.show', ['jenis' => 'konfirmasi', 'id' => $konf->id]) }}"
-                                                    target="_blank"
-                                                    class="inline-flex min-h-[36px] items-center gap-1 font-semibold text-brand-600 hover:underline"
-                                                >
-                                                    <x-icons.eye class="h-3.5 w-3.5" />
-                                                    <span>{{ __('site.jamaah.pembayaran.lihat_bukti') }}</span>
-                                                </a>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <a
+                                                        href="{{ route('jamaah.berkas.show', ['jenis' => 'konfirmasi', 'id' => $konf->id]) }}"
+                                                        target="_blank"
+                                                        class="inline-flex min-h-[36px] items-center gap-1 font-semibold text-brand-600 hover:underline"
+                                                    >
+                                                        <x-icons.eye class="h-3.5 w-3.5" />
+                                                        <span>{{ __('site.jamaah.pembayaran.lihat_bukti') }}</span>
+                                                    </a>
+                                                    <a
+                                                        href="{{ route('jamaah.berkas.show', ['jenis' => 'konfirmasi', 'id' => $konf->id, 'download' => 1]) }}"
+                                                        class="inline-flex min-h-[36px] items-center gap-1 font-semibold text-ink hover:underline"
+                                                    >
+                                                        <x-icons.download class="h-3.5 w-3.5" />
+                                                        <span>{{ __('site.jamaah.pembayaran.unduh_bukti') }}</span>
+                                                    </a>
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach

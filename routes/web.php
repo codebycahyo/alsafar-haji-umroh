@@ -24,7 +24,6 @@ use App\Http\Controllers\Jamaah\DokumenController as JamaahDokumenController;
 use App\Http\Controllers\Jamaah\PembayaranController as JamaahPembayaranController;
 use App\Http\Controllers\Jamaah\PendaftaranController as JamaahPendaftaranController;
 use App\Http\Controllers\Jamaah\ProfilController as JamaahProfilController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\BerandaController;
 use App\Http\Controllers\Public\JadwalController;
 use App\Http\Controllers\Public\PaketController;
@@ -142,7 +141,7 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['staff' => 'staff']);
     });
 
-// Pengarah rute /dashboard bawaan Breeze sesuai peran pengguna
+// Pengarah rute /dashboard sesuai peran pengguna
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
     if ($user?->isAdmin()) {
@@ -152,13 +151,7 @@ Route::get('/dashboard', function (Request $request) {
         return redirect()->route('jamaah.dashboard');
     }
 
-    return view('dashboard');
+    return redirect()->route('beranda');
 })->middleware(['auth'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 require __DIR__.'/auth.php';

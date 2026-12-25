@@ -73,13 +73,13 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $jumlahKonfirmasiMenunggu = KonfirmasiPembayaran::query()
+        $ringkasanKonfirmasi = KonfirmasiPembayaran::query()
             ->where('status', 'Menunggu')
-            ->count();
+            ->selectRaw('COUNT(*) as jumlah, COALESCE(SUM(nominal), 0) as total')
+            ->first();
 
-        $totalNominalKonfirmasiMenunggu = (float) KonfirmasiPembayaran::query()
-            ->where('status', 'Menunggu')
-            ->sum('nominal');
+        $jumlahKonfirmasiMenunggu = (int) ($ringkasanKonfirmasi->jumlah ?? 0);
+        $totalNominalKonfirmasiMenunggu = (float) ($ringkasanKonfirmasi->total ?? 0);
 
         $antreanDokumen = DokumenJamaah::query()
             ->with('jamaah')

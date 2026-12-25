@@ -135,17 +135,17 @@
                 {{-- Kolom Kanan: Indikator Setengah Lingkaran & Rincian Hasil --}}
                 <div class="rounded-card border border-border bg-surface-2 p-6 sm:p-7 lg:col-span-6">
                     <div class="flex flex-col items-center text-center">
-                        {{-- Indikator Busur Setengah Lingkaran (meniru ROI Gauge Apptics) --}}
-                        <div class="relative w-52">
-                            <svg viewBox="0 0 200 112" class="w-full" fill="none" aria-hidden="true">
+                        {{-- Indikator Busur Setengah Lingkaran (bebas tabrakan teks) --}}
+                        <div class="w-full max-w-[240px]">
+                            <svg viewBox="0 0 200 110" class="w-full" fill="none" aria-hidden="true">
                                 <path
-                                    d="M 20 100 A 80 80 0 0 1 180 100"
+                                    d="M 20 98 A 80 80 0 0 1 180 98"
                                     stroke="var(--border)"
                                     stroke-width="14"
                                     stroke-linecap="round"
                                 />
                                 <path
-                                    d="M 20 100 A 80 80 0 0 1 180 100"
+                                    d="M 20 98 A 80 80 0 0 1 180 98"
                                     stroke="var(--blue-500)"
                                     stroke-width="14"
                                     stroke-linecap="round"
@@ -154,10 +154,11 @@
                                     class="transition-all duration-300 ease-smooth"
                                 />
                             </svg>
-                            <div class="-mt-10">
-                                <p class="text-xs font-medium text-muted">{{ __('site.simulasi.cicilan_per_bulan') }}</p>
-                                <p class="mt-0.5 text-2xl font-bold text-ink tabular-nums sm:text-3xl" x-text="rupiah(cicilanBulanan)"></p>
-                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <p class="text-xs font-medium text-muted">{{ __('site.simulasi.cicilan_per_bulan') }}</p>
+                            <p class="mt-1 text-2xl font-bold text-ink tabular-nums sm:text-3xl" x-text="rupiah(cicilanBulanan)"></p>
                         </div>
 
                         <div class="mt-6 grid w-full grid-cols-2 gap-3 text-left">

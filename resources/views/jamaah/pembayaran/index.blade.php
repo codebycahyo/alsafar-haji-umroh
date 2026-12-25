@@ -48,10 +48,28 @@
                 </p>
             </x-card>
 
-            <x-card padding="p-5" class="md:col-span-2">
-                <p class="text-xs font-semibold text-muted">{{ __('site.jamaah.pembayaran.rekening_title') }}</p>
-                <p class="mt-2 text-base font-bold text-ink">{{ $rekeningTeks }}</p>
-                <p class="mt-1 text-xs text-muted">{{ $pendaftaranAktif->jadwal?->paket?->nama_paket }} ({{ $pendaftaranAktif->tipe_kamar }})</p>
+            @php
+                $nomorRekening = trim((string) config('brand.rekening.nomor', ''));
+            @endphp
+            <x-card padding="p-5" class="md:col-span-2" x-data="{ copied: false }">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold text-muted">{{ __('site.jamaah.pembayaran.rekening_title') }}</p>
+                        <p class="mt-2 text-base font-bold text-ink tabular-nums">{{ $rekeningTeks }}</p>
+                        <p class="mt-1 text-xs text-muted">{{ $pendaftaranAktif->jadwal?->paket?->nama_paket }} ({{ $pendaftaranAktif->tipe_kamar }})</p>
+                    </div>
+
+                    @if ($nomorRekening !== '')
+                        <button
+                            type="button"
+                            @click="navigator.clipboard?.writeText({{ Js::from($nomorRekening) }}); copied = true; setTimeout(() => copied = false, 2000)"
+                            class="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-pill border border-border bg-surface-2 px-3.5 text-xs font-semibold text-ink transition hover:bg-brand-50 hover:text-brand-600"
+                        >
+                            <x-icons.check x-show="copied" x-cloak class="h-3.5 w-3.5 text-status-ok" />
+                            <span x-text="copied ? {{ Js::from(__('site.jamaah.pembayaran.rekening_tersalin')) }} : {{ Js::from(__('site.jamaah.pembayaran.salin_rekening')) }}"></span>
+                        </button>
+                    @endif
+                </div>
             </x-card>
         </div>
 

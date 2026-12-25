@@ -33,9 +33,19 @@
         @endif
     </div>
 
-    {{-- Stepper Tahapan Persiapan (DESIGN.md bagian 8) --}}
+    {{-- Stepper Tahapan Persiapan & Progress Kesiapan Keberangkatan --}}
     <x-card padding="p-5 sm:p-6" class="mt-6">
-        <h2 class="text-xs font-semibold tracking-wide text-muted">{{ __('site.jamaah.stepper.title') }}</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold tracking-wide text-muted">{{ __('site.jamaah.stepper.title') }}</h2>
+            <span class="rounded-pill bg-brand-50 px-3 py-1 text-xs font-bold text-brand-600 tabular-nums">
+                {{ __('site.jamaah.stepper.kesiapan_label', ['persen' => $persenKesiapan]) }}
+            </span>
+        </div>
+
+        <div class="mt-3 h-2 w-full overflow-hidden rounded-pill bg-surface-2" role="progressbar" aria-valuenow="{{ $persenKesiapan }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('site.jamaah.stepper.title') }}">
+            <div class="h-full rounded-pill bg-brand-600 transition-all duration-300 ease-smooth" style="width: {{ max(4, $persenKesiapan) }}%"></div>
+        </div>
+
         <ol class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
             @foreach ($stepper as $idx => $step)
                 @php

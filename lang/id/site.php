@@ -363,6 +363,7 @@ return [
         'pilih_pendaftaran_label' => 'Pilih nomor pendaftaran',
         'stepper' => [
             'title' => 'Tahapan Persiapan Keberangkatan',
+            'kesiapan_label' => 'Kesiapan keberangkatan :persen%',
             'daftar' => 'Daftar',
             'dokumen' => 'Dokumen',
             'pembayaran' => 'Pembayaran',

@@ -50,10 +50,27 @@ class DashboardController extends Controller
             : 0.0;
 
         $perlengkapan = $pendaftaranAktif?->perlengkapan;
-        $perlengkapanSelesai = $perlengkapan
-            && $perlengkapan->status_koper === 'Sudah Diambil'
-            && $perlengkapan->status_ihram === 'Sudah Diambil'
-            && $perlengkapan->status_buku === 'Sudah Diambil';
+        $perlengkapanDiambil = $perlengkapan
+            ? (int) ($perlengkapan->status_koper === 'Sudah Diambil')
+                + (int) ($perlengkapan->status_ihram === 'Sudah Diambil')
+                + (int) ($perlengkapan->status_buku === 'Sudah Diambil')
+            : 0;
+        $perlengkapanSelesai = $perlengkapanDiambil === 3;
+
+        // Hitung persentase kesiapan keberangkatan (0-100%) dari 4 tahap nyata
+        $skorDaftar = ($pendaftaranAktif && $pendaftaranAktif->status_pendaftaran !== 'Batal') ? 25 : 0;
+        $skorDokumen = (int) round(($dokumenValidCount / 5) * 25);
+        $skorBayar = 0;
+        if ($pendaftaranAktif && $pendaftaranAktif->status_pendaftaran !== 'Batal') {
+            if ($pendaftaranAktif->status_pendaftaran === 'Lunas') {
+                $skorBayar = 25;
+            } elseif ((float) $pendaftaranAktif->total_biaya > 0) {
+                $rasioBayar = min(1.0, $totalDibayarSah / (float) $pendaftaranAktif->total_biaya);
+                $skorBayar = (int) round($rasioBayar * 25);
+            }
+        }
+        $skorPerlengkapan = (int) round(($perlengkapanDiambil / 3) * 25);
+        $persenKesiapan = min(100, $skorDaftar + $skorDokumen + $skorBayar + $skorPerlengkapan);
 
         $stepper = [
             [
@@ -93,6 +110,7 @@ class DashboardController extends Controller
             'totalDibayarSah' => $totalDibayarSah,
             'sisaTagihan' => $sisaTagihan,
             'stepper' => $stepper,
+            'persenKesiapan' => $persenKesiapan,
         ]);
     }
 }

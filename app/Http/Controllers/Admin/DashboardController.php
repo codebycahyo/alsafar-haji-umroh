@@ -73,6 +73,14 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $jumlahKonfirmasiMenunggu = KonfirmasiPembayaran::query()
+            ->where('status', 'Menunggu')
+            ->count();
+
+        $totalNominalKonfirmasiMenunggu = (float) KonfirmasiPembayaran::query()
+            ->where('status', 'Menunggu')
+            ->sum('nominal');
+
         $antreanDokumen = DokumenJamaah::query()
             ->with('jamaah')
             ->where('status_verifikasi', 'Menunggu Cek')
@@ -89,6 +97,8 @@ class DashboardController extends Controller
             'chartStatus' => $chartStatus,
             'pendaftaranTerbaru' => $pendaftaranTerbaru,
             'antreanKonfirmasi' => $antreanKonfirmasi,
+            'jumlahKonfirmasiMenunggu' => $jumlahKonfirmasiMenunggu,
+            'totalNominalKonfirmasiMenunggu' => $totalNominalKonfirmasiMenunggu,
             'antreanDokumen' => $antreanDokumen,
         ]);
     }

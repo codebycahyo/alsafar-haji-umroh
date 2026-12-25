@@ -1,4 +1,40 @@
 <x-admin-layout :title="__('site.admin.menu.dashboard')">
+    {{-- Banner Peringatan Tegas bila ada Konfirmasi Pembayaran Menunggu Verifikasi --}}
+    @if ($jumlahKonfirmasiMenunggu > 0)
+        <div
+            role="alert"
+            class="mb-6 flex flex-col justify-between gap-4 rounded-card border border-status-warn/40 border-l-4 border-l-status-warn bg-status-warn-bg p-5 shadow-card sm:flex-row sm:items-center"
+        >
+            <div class="flex items-start gap-3.5">
+                <span class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-mini bg-status-warn text-surface shadow-sm">
+                    <x-icons.bell class="h-5 w-5" />
+                    <span class="absolute -top-1 -right-1 flex h-3 w-3" aria-hidden="true">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-pill bg-status-bad opacity-75"></span>
+                        <span class="relative inline-flex h-3 w-3 rounded-pill bg-status-bad"></span>
+                    </span>
+                </span>
+                <div>
+                    <p class="text-sm font-bold text-ink sm:text-base">
+                        {{ $jumlahKonfirmasiMenunggu }} Konfirmasi Pembayaran Menunggu Verifikasi!
+                    </p>
+                    <p class="mt-0.5 text-xs font-medium text-status-warn tabular-nums">
+                        Total nominal menunggu pemeriksaan: <strong>{{ rupiah($totalNominalKonfirmasiMenunggu) }}</strong>. Segera periksa bukti transfer agar status pendaftaran jamaah terbarui.
+                    </p>
+                </div>
+            </div>
+
+            <x-button
+                size="sm"
+                variant="blue"
+                :href="route('admin.konfirmasi.index', ['status' => 'Menunggu'])"
+                class="shrink-0"
+            >
+                <span>Periksa Sekarang</span>
+                <x-icons.arrow-right class="h-4 w-4" />
+            </x-button>
+        </div>
+    @endif
+
     {{-- 4 Kartu Statistik Utama (DATABASE.md bagian 7) --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-card padding="p-5">
@@ -102,9 +138,14 @@
 
     {{-- Antrean Konfirmasi Pembayaran & Dokumen Menunggu --}}
     <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <x-card>
-            <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-bold text-ink">{{ __('site.admin.dashboard.antrean_konfirmasi_title') }}</h2>
+        <x-card class="{{ $jumlahKonfirmasiMenunggu > 0 ? 'ring-2 ring-status-warn/40 border-status-warn/40' : '' }}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-ink">{{ __('site.admin.dashboard.antrean_konfirmasi_title') }}</h2>
+                    @if ($jumlahKonfirmasiMenunggu > 0)
+                        <x-badge-status status="Menunggu">{{ $jumlahKonfirmasiMenunggu }} Menunggu</x-badge-status>
+                    @endif
+                </div>
                 <a href="{{ route('admin.konfirmasi.index', ['status' => 'Menunggu']) }}" class="text-xs font-semibold text-brand-600 hover:underline">
                     {{ __('site.admin.dashboard.lihat_semua_konfirmasi') }}
                 </a>
@@ -117,9 +158,9 @@
                     </x-slot:icon>
                 </x-empty-state>
             @else
-                <ul class="mt-4 divide-y divide-border">
+                <ul class="mt-4 space-y-2.5">
                     @foreach ($antreanKonfirmasi as $konf)
-                        <li class="flex items-center justify-between gap-3 py-3 text-xs">
+                        <li class="flex items-center justify-between gap-3 rounded-mini border border-status-warn/25 bg-status-warn-bg/50 px-3.5 py-3 text-xs">
                             <div class="min-w-0">
                                 <p class="font-bold text-ink tabular-nums">
                                     {{ $konf->no_pendaftaran }} · {{ rupiah($konf->nominal) }}
@@ -128,7 +169,7 @@
                                     {{ $konf->pendaftaran?->jamaah?->nama_lengkap }} · {{ $konf->tgl_transfer?->translatedFormat('d M Y') }}
                                 </p>
                             </div>
-                            <x-button size="sm" variant="ghost" :href="route('admin.konfirmasi.show', $konf)">
+                            <x-button size="sm" variant="blue" :href="route('admin.konfirmasi.show', $konf)" class="shrink-0">
                                 {{ __('site.admin.actions.periksa') }}
                             </x-button>
                         </li>

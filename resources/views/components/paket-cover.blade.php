@@ -29,8 +29,8 @@
         </svg>
 
         <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="inline-flex h-10 w-10 items-center justify-center rounded-micro bg-surface text-brand-600 shadow-sm border border-border/70">
-                <x-icons.kaaba class="h-5 w-5" />
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-micro bg-surface shadow-sm border border-border/70">
+                <x-icons.paket class="h-6 w-6" />
             </span>
             <span class="rounded-pill border border-border bg-surface/95 px-3 py-1 text-xs font-semibold text-ink tabular-nums shadow-sm">
                 {{ __('site.paket.durasi', ['hari' => $paket->durasi_hari]) }}

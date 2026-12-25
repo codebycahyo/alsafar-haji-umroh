@@ -23,7 +23,7 @@
                 :subtitle="__('site.paket.page_description')"
             >
                 <x-slot:icon>
-                    <x-icons.kaaba class="h-5 w-5 sm:h-6 sm:w-6" />
+                    <x-icons.paket :duotone="false" class="h-5 w-5 sm:h-6 sm:w-6" />
                 </x-slot:icon>
             </x-section-heading>
 

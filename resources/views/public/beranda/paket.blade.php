@@ -7,7 +7,7 @@
             :subtitle="__('site.paket.subtitle')"
         >
             <x-slot:icon>
-                <x-icons.kaaba class="h-4 w-4 sm:h-5 sm:w-5" />
+                <x-icons.paket :duotone="false" class="h-4 w-4 sm:h-5 sm:w-5" />
             </x-slot:icon>
         </x-section-heading>
 

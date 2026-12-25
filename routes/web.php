@@ -91,6 +91,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/pembayaran/{pembayaran}/batalkan', [AdminPembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
         Route::post('/pendaftaran/{pendaftaran}/batalkan', [AdminPendaftaranController::class, 'batalkan'])->name('pendaftaran.batalkan');
         Route::post('/pendaftaran/{pendaftaran}/aktifkan', [AdminPendaftaranController::class, 'aktifkan'])->name('pendaftaran.aktifkan');
+        Route::get('/jadwal/{jadwal}/manifes', [AdminJadwalController::class, 'manifes'])->name('jadwal.manifes');
 
         Route::get('/log-paket', [AdminLogPaketController::class, 'index'])->name('log-paket.index');
         Route::get('/berkas/{jenis}/{id}', [AdminBerkasController::class, 'show'])->name('berkas.show');
@@ -105,7 +106,6 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['hotel' => 'hotel']);
 
         Route::resource('jadwal', AdminJadwalController::class)
-            ->except(['show'])
             ->parameters(['jadwal' => 'jadwal']);
 
         Route::resource('jamaah', AdminJamaahController::class)
@@ -116,7 +116,6 @@ Route::middleware(['auth', 'role:admin'])
             ->parameters(['dokumen' => 'dokumen']);
 
         Route::resource('pendaftaran', AdminPendaftaranController::class)
-            ->except(['show'])
             ->parameters(['pendaftaran' => 'pendaftaran']);
 
         Route::resource('pembayaran', AdminPembayaranController::class)
